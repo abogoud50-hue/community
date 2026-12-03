@@ -18,9 +18,9 @@ jobs:
         run: |
           set -e
           mkdir -p /tmp/maram_extract
-          unzip -q "maram-main (3).zip" -d /tmp/maram_extract
+          unzip -q "maram-main.zip" -d /tmp/maram_extract
           cp -a /tmp/maram_extract/. .
-          rm -f "maram-main (3).zip"
+          rm -f "maram-main.zip"
 
       - name: Commit project files
         run: |
