@@ -18,14 +18,14 @@ jobs:
         run: |
           set -e
           mkdir -p /tmp/maram_extract
-          unzip -q "maram-main.zip" -d /tmp/maram_extract
+          unzip -q "maram-main (4).zip" -d /tmp/maram_extract
           cp -a /tmp/maram_extract/. .
-          rm -f "maram-main.zip"
+          rm -f "maram-main (4).zip"
 
       - name: Commit project files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Extract MARAM project" || echo "No changes"
+          git commit -m "Update MARAM project" || echo "No changes"
           git push
