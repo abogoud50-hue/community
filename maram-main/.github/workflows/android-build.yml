@@ -1,0 +1,57 @@
+
+name: Build MARAM Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Prepare Android platform
+        run: |
+          if [ ! -d android ]; then
+            flutter create --platforms=android --org com.maram.app .
+          fi
+
+      - name: Set app name from app_config.json
+        run: |
+          NAME=$(python3 -c "import json;print(json.load(open('assets/app_config.json',encoding='utf-8'))['appName'])")
+          sed -i "s|android:label=\"[^\"]*\"|android:label=\"$NAME\"|" android/app/src/main/AndroidManifest.xml
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build APK
+        run: flutter build apk --release
+
+      - name: Publish APK directly
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: MARAM APK Build ${{ github.run_number }}
+          files: build/app/outputs/flutter-apk/app-release.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
